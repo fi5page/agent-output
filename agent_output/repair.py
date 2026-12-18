@@ -19,7 +19,7 @@ def _strip_trailing_commas(text: str) -> str:
             out.append(ch)
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == '"':
                 in_string = False
@@ -50,7 +50,7 @@ def _close_unclosed_containers(text: str) -> str:
         if in_string:
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == '"':
                 in_string = False
@@ -79,7 +79,11 @@ def repair_json(text: str):
     except Exception:
         pass
 
-    fenced = re.findall(r"```(?:json)?\\s*(.*?)\\s*```", text, flags=re.IGNORECASE | re.DOTALL)
+    fenced = re.findall(
+        r"```(?:json)?\s*(.*?)\s*```",
+        text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
     for candidate in fenced + [text]:
         candidate = candidate.strip()
         for start, char in enumerate(candidate):
@@ -91,4 +95,6 @@ def repair_json(text: str):
                 return json.loads(repaired)
             except (json.JSONDecodeError, RepairError):
                 continue
-    raise RepairError("Could not safely repair JSON. No values were invented; inspect the original response.")
+    raise RepairError(
+        "Could not safely repair JSON. No values were invented; inspect the original response."
+    )
