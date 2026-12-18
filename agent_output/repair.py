@@ -1,20 +1,94 @@
 """Conservative, local JSON syntax repair."""
 from __future__ import annotations
+
 import json
 import re
+
 from .exceptions import RepairError
 from .parser import parse_json
 
+
 def _strip_trailing_commas(text: str) -> str:
-    out, in_string, escaped, i = [], False, False, 0
+    out: list[str] = []
+    in_string = False
+    escaped = False
+    i = 0
     while i < len(text):
         ch = text[i]
         if in_string:
             out.append(ch)
-            if escaped: escaped = False
-            elif ch == "\\": escaped = True
-            elif ch == '"': in_string = False
+            if escaped:
+                escaped = False
+            elif ch == "\\\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
             i += 1
             continue
         if ch == '"':
-            in_string = True; out.append(ch); ý¤¬ôÄì½¹Ñ¥¹Õ(¥ ôô°è(¨ô¤¬Ä(Ý¡¥±¨ð±¸¡ÑáÐ¤¹ÑáÑm©t¹¥ÍÍÁ ¤è¨¬ôÄ(¥¨ð±¸¡ÑáÐ¤¹ÑáÑm©t¥¸õtè(¤¬ôÄì½¹Ñ¥¹Õ(½ÕÐ¹ÁÁ¹¡ ¤ì¤¬ôÄ(ÉÑÕÉ¸¹©½¥¸¡½ÕÐ¤()}±½Í}Õ¹±½Í}½¹Ñ¥¹ÉÌ¡ÑáÐèÍÑÈ¤´øÍÑÈè(ÍÑ¬°¥¹}ÍÑÉ¥¹°ÍÁômt°±Í°±Í(½È ¥¸ÑáÐè(¥¥¹}ÍÑÉ¥¹è(¥ÍÁèÍÁô±Í(±¥ ôôqpèÍÁôQÉÕ(±¥ ôôè¥¹}ÍÑÉ¥¹ô±Í(½¹Ñ¥¹Õ(¥ ôôè¥¹}ÍÑÉ¥¹ôQÉÕ(±¥ ôôìèÍÑ¬¹ÁÁ¹ ô¤(±¥ ôôlèÍÑ¬¹ÁÁ¹ t¤(±¥ ¥¸õtè(¥¹½ÐÍÑ¬½ÈÍÑ­l´Åtô è(É¥ÍIÁ¥ÉÉÉ½È ¹¹½ÐÍ±äÉÁ¥Èµ¥ÍµÑ¡)M=8É­ÑÌ¸¤(ÍÑ¬¹Á½À ¤(¥¥¹}ÍÑÉ¥¹è(É¥ÍIÁ¥ÉÉÉ½È ¹¹½ÐÍ±äÉÁ¥È¸Õ¹ÑÉµ¥¹Ñ)M=8ÍÑÉ¥¹¸¤(ÉÑÕÉ¸ÑáÐ¬¹©½¥¸¡ÉÙÉÍ¡ÍÑ¬¤¤()ÉÁ¥É}©Í½¸¡ÑáÐèÍÑÈ¤è(QÉä½¹ÍÉÙÑ¥ÙÍå¹ÑàÉÁ¥ÉÌì¹ÙÈ¥¹Ù¹Ðµ¥ÍÍ¥¹¥±Ù±ÕÌ¸(¥¹½Ð¥Í¥¹ÍÑ¹¡ÑáÐ°ÍÑÈ¤èÉ¥ÍQåÁÉÉ½È ÑáÐµÕÍÐÍÑÉ¥¹¤(ÑÉäèÉÑÕÉ¸ÁÉÍ}©Í½¸¡ÑáÐ¤(áÁÐáÁÑ¥½¸èÁÍÌ(¹ôÉ¹¥¹±°¡È üé©Í½¸¤ýqÌ¨ ¸¨ü¥qÌ©°ÑáÐ°±ÌõÉ¹%9=IMðÉ¹=Q10¤(½È¹¥Ñ¥¸¹¬mÑáÑtè(¹¥Ñô¹¥Ñ¹ÍÑÉ¥À ¤(½ÈÍÑÉÐ°¡È¥¸¹ÕµÉÑ¡¹¥Ñ¤è(¥¡È¹½Ð¥¸mìè½¹Ñ¥¹Õ(ÉÁ¥Éô}ÍÑÉ¥Á}ÑÉ¥±¥¹}½µµÌ¡¹¥ÑmÍÑÉÐét¤(ÑÉäè(ÉÁ¥Éô}±½Í}Õ¹±½Í}½¹Ñ¥¹ÉÌ¡ÉÁ¥É¤(ÉÑÕÉ¸©Í½¸¹±½Ì¡ÉÁ¥É¤(áÁÐ¡©Í½¸¹)M=9½ÉÉ½È°IÁ¥ÉÉÉ½È¤è(½¹Ñ¥¹Õ(É¥ÍIÁ¥ÉÉÉ½È ½Õ±¹½ÐÍ±äÉÁ¥È)M=8¸9¼Ù±ÕÌÝÉ¥¹Ù¹Ñì¥¹ÍÁÐÑ¡½É¥¥¹°ÉÍÁ½¹Í¸¤(ÿÿÿ
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == ",":
+            j = i + 1
+            while j < len(text) and text[j].isspace():
+                j += 1
+            if j < len(text) and text[j] in "}]":
+                i += 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _close_unclosed_containers(text: str) -> str:
+    stack: list[str] = []
+    in_string = False
+    escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch == "{":
+            stack.append("}")
+        elif ch == "[":
+            stack.append("]")
+        elif ch in "}]":
+            if not stack or stack[-1] != ch:
+                raise RepairError("Cannot safely repair mismatched JSON brackets.")
+            stack.pop()
+    if in_string:
+        raise RepairError("Cannot safely repair an unterminated JSON string.")
+    return text + "".join(reversed(stack))
+
+
+def repair_json(text: str):
+    """Try conservative syntax repairs; never invent missing field values."""
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
+    try:
+        return parse_json(text)
+    except Exception:
+        pass
+
+    fenced = re.findall(r"```(?:json)?\\s*(.*?)\\s*```", text, flags=re.IGNORECASE | re.DOTALL)
+    for candidate in fenced + [text]:
+        candidate = candidate.strip()
+        for start, char in enumerate(candidate):
+            if char not in "[{":
+                continue
+            repaired = _strip_trailing_commas(candidate[start:])
+            try:
+                repaired = _close_unclosed_containers(repaired)
+                return json.loads(repaired)
+            except (json.JSONDecodeError, RepairError):
+                continue
+    raise RepairError("Could not safely repair JSON. No values were invented; inspect the original response.")
